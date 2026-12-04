@@ -1,0 +1,195 @@
+from database.connection import DatabaseConnection
+from hmac import compare_digest 
+#hmac module is to generate and verify keyed-hash
+#message authentication codes..
+
+class AuthQueries:
+    @staticmethod
+    def insertUserRecord(name,email,phone,password_hash):
+        with DatabaseConnection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO USERS(USERNAME,EMAIL,
+                    PHONE,HASHPASSWORD,ROLE,IS_VERIFIED)
+                    VALUES(%s,%s,%s,%s,"USER",FALSE)
+                    """,(name,email,phone,password_hash),                    
+                )
+                user_id = cursor.lastrowid
+            connection.commit()
+            return user_id
+    
+    @staticmethod
+    def getUserData(email):
+        with DatabaseConnection() as connection:
+            with connection.cursor(dictionary=True) as cursor:
+                cursor.execute(
+                    """
+                    SELECT USERID AS userid,
+                        USERNAME AS username,
+                        EMAIL AS email,
+                        HASHPASSWORD AS hashpassword,
+                        ROLE AS role,
+                        IS_ACTIVE AS is_active,
+                        IS_VERIFIED AS is_verified
+                    FROM USERS
+                    WHERE EMAIL = %s
+                    """,
+                    (email,)
+                )
+
+                user = cursor.fetchone()
+                return user
+
+    @staticmethod
+    def saveVerificationCode(user_id,code_hash):
+        with DatabaseConnection() as connection:
+            #This query generates and stores a new otp for user
+            #while preventing them from requesting new codes
+            #too quickly
+            with connection.cursor() as cursor:
+                cursor.execute(
+    """
+    UPDATE USERS
+    SET OTP_HASH = %s,
+        OTP_EXPIRES_AT = UTC_TIMESTAMP() + INTERVAL 10 MINUTE,
+        OTP_ATTEMPTS = 0
+    WHERE USERID = %s
+      AND ROLE = 'USER'
+      AND IS_ACTIVE = TRUE
+      AND IS_VERIFIED = FALSE
+      AND (
+          OTP_EXPIRES_AT IS NULL
+          OR OTP_EXPIRES_AT <= UTC_TIMESTAMP()
+      )
+    """,
+    (code_hash, user_id)
+)
+                saved = cursor.rowcount == 1
+                connection.commit()
+                return saved
+    @staticmethod
+    #Email OTP Verification after Registration
+    #Finds an Eligble user
+    #Locks the user row during the verification
+    #     #Compares the hashes
+    #Saves the result
+    def verifyCode(user_id,code_hash):
+        with DatabaseConnection() as connection:
+            with connection.cursor(dictionary=True) as cursor:
+                cursor.execute(
+                        """SELECT OTP_HASH AS otp_hash FROM USERS
+                        WHERE USERID = %s AND ROLE = 'USER'
+                        AND IS_ACTIVE = TRUE
+                        AND IS_VERIFIED = FALSE
+                        AND OTP_EXPIRES_AT> UTC_TIMESTAMP()
+                        AND OTP_ATTEMPTS < 5 FOR UPDATE
+                        """,(user_id,),
+                    )
+                pending_user = cursor.fetchone()
+                if pending_user is None:
+                    return False
+                verified = compare_digest(pending_user['otp_hash'],
+                                              code_hash)
+                if verified:
+                    cursor.execute(
+                            """UPDATE USERS SET IS_VERIFIED = TRUE,
+                            OTP_HASH=NULL,
+                            OTP_EXPIRES_AT=NULL,
+                            OTP_ATTEMPTS=0
+                            WHERE USERID = %s""",(user_id,),
+                        )
+                else:
+                    cursor.execute(
+                            """UPDATE USERS SET OTP_ATTEMPTS=
+                            OTP_ATTEMPTS+1
+                            WHERE USERID = %s""",(user_id,),
+                        )
+                connection.commit()
+                return verified
+
+
+def get_active_products(category="", search=""):
+
+    query = """
+        SELECT productid AS id,
+               PRODUCTNAME AS name,
+               category AS category,
+               saleprice AS price,
+               COALESCE(quantity, 0) AS quantity,
+               imgname AS image_name,
+               storedpath AS image_path
+        FROM products
+        WHERE is_active = TRUE
+    """
+
+    params = []
+
+    if category:
+        query += " AND TRIM(category) = %s"
+        params.append(category)
+
+    if search:
+        query += " AND LOWER(PRODUCTNAME) LIKE LOWER(%s)"
+        params.append(f"%{search}%")
+
+    query += " ORDER BY productid DESC"
+
+    print("\n========== SQL DEBUG ==========")
+    print("QUERY:", repr(query))
+    print("PARAMS:", params)
+    print("PLACEHOLDER COUNT:", query.count("%s"))
+    print("PARAMETER COUNT:", len(params))
+    print("================================\n")
+
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(query, tuple(params))
+            return cursor.fetchall()
+
+
+def get_product_by_id(product_id):
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute("""select productid as id,
+            productname as name,
+            description as description,
+            category as category,
+            SALEPRICE AS price,
+            coalesce(quantity,0) as quantity,
+            storedpath as image_path from products
+            where productid=%s and is_active=True limit 1
+            """,
+            (product_id,),)
+            return cursor.fetchone()
+
+
+def get_active_categories():
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True, buffered=True) as cursor:
+            cursor.execute(
+                """
+                SELECT DISTINCT TRIM(CATEGORY) AS category
+                FROM PRODUCTS
+                WHERE IS_ACTIVE = TRUE
+                  AND CATEGORY IS NOT NULL
+                  AND TRIM(CATEGORY) != ''
+                ORDER BY category
+                """
+            )
+            return cursor.fetchall()
+
+
+def get_product_categories():
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True) as cursor:
+            #Fetches unique alphabetical list of non-empty
+            #product categories
+            cursor.execute(
+                """SELECT DISTINCT TRIM(CATEGORY) AS category
+                FROM PRODUCTS
+                WHERE IS_ACTIVE = TRUE
+                AND TRIM(CATEGORY) <> ''
+                ORDER BY category"""
+            )
+            return cursor.fetchall()

@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block title %}Home | ShopZone{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+                <span class="badge-new-collection">
+                    NEW COLLECTION
+                </span>
+
+                <h1 class="hero-title">
+                    Discover Products<br>
+                    You'll <span>Love</span>
+                </h1>
+
+                <p class="hero-subtitle">
+                    Explore our latest collection of quality products
+                    at amazing prices.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="/admin/dashboard" class="btn btn-shop-now">
+                        Shop Now
+                        <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+
+                    <a href="#categories" class="btn btn-explore">
+                        Explore
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual-wrapper">
+                    <div class="hero-glow-ring"></div>
+
+                    <!-- Floating Glass Pill 1 -->
+                    <div class="floating-ui-pill pill-top-left">
+                        <div class="bg-primary bg-opacity-25 text-info p-2 rounded-3">
+                            <i class="bi bi-truck fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="small fw-bold text-white">Fast Delivery</div>
+                            <div class="text-secondary" style="font-size: 0.72rem;">Doorstep Shipping</div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Glass Pill 2 -->
+                    <div class="floating-ui-pill pill-top-right">
+                        <div class="bg-info bg-opacity-25 text-info p-2 rounded-3">
+                            <i class="bi bi-heart-fill fs-6"></i>
+                        </div>
+                        <div>
+                            <div class="small fw-bold text-white">Top Quality</div>
+                            <div class="text-secondary" style="font-size: 0.72rem;">Curated Picks</div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Glass Pill 3 -->
+                    <div class="floating-ui-pill pill-bottom-right">
+                        <div class="bg-success bg-opacity-25 text-success p-2 rounded-3">
+                            <i class="bi bi-shield-check fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="small fw-bold text-white">Secure Payment</div>
+                            <div class="text-secondary" style="font-size: 0.72rem;">100% Protected</div>
+                        </div>
+                    </div>
+
+                    <!-- Custom Vector Shopping Bag & Gift Composition -->
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" width="100%" style="max-width: 420px; z-index: 2;">
+                        <defs>
+                            <linearGradient id="bagBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#2563eb"/>
+                            </linearGradient>
+                            <linearGradient id="bagSilverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e2e8f0"/>
+                                <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                            <linearGradient id="boxDarkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="100%" stop-color="#0f172a"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Back Silver Bag -->
+                        <path d="M195 95 C195 62, 245 62, 245 95" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+                        <rect x="170" y="95" width="100" height="145" rx="12" fill="url(#bagSilverGrad)"/>
+                        <path d="M220 95 L204 82 L212 95 L204 108 Z" fill="#38bdf8"/>
+                        <path d="M220 95 L236 82 L228 95 L236 108 Z" fill="#38bdf8"/>
+
+                        <!-- Front Blue/Cyan Bag -->
+                        <path d="M128 135 C128 98, 182 98, 182 135" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+                        <path d="M100 135 H210 L220 282 A12 12 0 0 1 208 294 H102 A12 12 0 0 1 90 282 Z" fill="url(#bagBlueGrad)"/>
+                        <path d="M132 185 h10 l8 32 h34 l6 -24 h-44 M148 226 h34" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="152" cy="238" r="5" fill="#ffffff"/>
+                        <circle cx="178" cy="238" r="5" fill="#ffffff"/>
+
+                        <!-- Gift Boxes -->
+                        <rect x="215" y="232" width="125" height="62" rx="8" fill="url(#boxDarkGrad)" stroke="#475569" stroke-width="1.5"/>
+                        <rect x="268" y="232" width="16" height="62" fill="#38bdf8" opacity="0.85"/>
+                        <rect x="232" y="184" width="92" height="48" rx="7" fill="url(#bagSilverGrad)"/>
+                        <rect x="271" y="184" width="14" height="48" fill="#2563eb"/>
+                        <path d="M278 184 C264 168, 252 178, 278 184 C304 178, 292 168, 278 184 Z" fill="#38bdf8" stroke="#2563eb" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Categories -->
+<section id="categories" class="py-5 my-3">
+    <div class="container">
+
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">EXPLORE</span>
+            <h2 class="section-heading mt-1">Shop By Category</h2>
+            <p class="text-secondary">
+                Find everything you need in one place.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-6 col-md-3">
+                <div class="category-card" onclick="filterProductsByCategory('Electronics', this)">
+                    <div class="category-icon-box">
+                        <i class="bi bi-phone"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mt-2">Electronics</h5>
+                    <p class="text-secondary small mb-0">120+ Products</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="category-card" onclick="filterProductsByCategory('Fashion', this)">
+                    <div class="category-icon-box">
+                        <i class="bi bi-person-standing-dress"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mt-2">Fashion</h5>
+                    <p class="text-secondary small mb-0">250+ Products</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="category-card" onclick="filterProductsByCategory('Home', this)">
+                    <div class="category-icon-box">
+                        <i class="bi bi-house"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mt-2">Home</h5>
+                    <p class="text-secondary small mb-0">180+ Products</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="category-card" onclick="filterProductsByCategory('Accessories', this)">
+                    <div class="category-icon-box">
+                        <i class="bi bi-watch"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mt-2">Accessories</h5>
+                    <p class="text-secondary small mb-0">90+ Products</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Featured Products -->
+<section id="featured-products" class="py-5">
+    <div class="container">
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+            <div>
+                <span class="section-eyebrow">OUR PRODUCTS</span>
+                <h2 class="section-heading mb-0">Featured Products</h2>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <ul class="nav nav-pills filter-pills" id="featuredFilterTabs">
+                    <li class="nav-item">
+                        <button type="button" class="nav-link active" data-filter="all">All</button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" data-filter="new">New</button>
+                    </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" data-filter="popular">Popular</button>
+                    </li>
+                </ul>
+                <a href="#featured-products" onclick="resetProductFilters()" class="btn btn-explore py-2 px-3 ms-2">
+                    View All
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4" id="featuredProductsGrid">
+
+            {% set cat_names = ['Electronics', 'Fashion', 'Home', 'Accessories'] %}
+            {% for i in "1234" %}
+            {% set cat_label = cat_names[loop.index0 % 4] %}
+            {% set tag_label = 'new' if loop.index is odd else 'popular' %}
+
+            <div class="col-6 col-lg-3 product-item-col"
+                 data-category="{{ cat_label }}"
+                 data-tag="{{ tag_label }}"
+                 data-name="Premium Product {{ i }}">
+                <div class="product-card">
+
+                    <div class="product-visual">
+                        <span class="product-badge">{{ 'New' if tag_label == 'new' else 'Popular' }}</span>
+                        <button type="button"
+                                class="btn-wishlist"
+                                onclick="this.classList.toggle('liked')"
+                                aria-label="Wishlist">
+                            <i class="bi bi-heart-fill"></i>
+                        </button>
+                        <i class="bi bi-box-seam text-info" style="font-size: 76px;"></i>
+                    </div>
+
+                    <div class="product-body">
+                        <div>
+                            <small class="text-info fw-semibold">
+                                {{ cat_label }}
+                            </small>
+
+                            <h5 class="fw-bold text-white mt-1 mb-3">
+                                Premium Product {{ i }}
+                            </h5>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                            <span class="fw-bold fs-5 text-white">
+                                ₹999
+                            </span>
+
+                            <button type="button"
+                                    class="btn btn-add-cart"
+                                    onclick="addToCart('Premium Product {{ i }}', 999)">
+                                <i class="bi bi-cart-plus me-1"></i> Add
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<!-- Features -->
+<section id="features" class="py-5 my-3">
+    <div class="container">
+        <div class="promo-banner">
+            <div class="row g-4 text-center">
+
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="category-icon-box">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <h5 class="fw-bold text-white mt-3">Fast Delivery</h5>
+                        <p class="text-secondary mb-0">
+                            Fast and reliable delivery to your doorstep.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="category-icon-box">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h5 class="fw-bold text-white mt-3">Secure Payment</h5>
+                        <p class="text-secondary mb-0">
+                            Your payments are safe and secure.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="p-3">
+                        <div class="category-icon-box">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </div>
+                        <h5 class="fw-bold text-white mt-3">Easy Returns</h5>
+                        <p class="text-secondary mb-0">
+                            Simple and hassle-free return process.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let selectedCategory = null;
+    let selectedTab = 'all';
+
+    function applyProductFilters() {
+        const query = (document.getElementById('liveSearchInput')?.value || '').toLowerCase();
+        document.querySelectorAll('.product-item-col').forEach(col => {
+            const cat = col.dataset.category;
+            const tag = col.dataset.tag;
+            const name = col.dataset.name.toLowerCase();
+
+            const matchCat = !selectedCategory || cat === selectedCategory;
+            const matchTab = selectedTab === 'all' || tag === selectedTab;
+            const matchSearch = !query || name.includes(query) || cat.toLowerCase().includes(query);
+
+            col.classList.toggle('d-none', !(matchCat && matchTab && matchSearch));
+        });
+    }
+
+    function filterProductsByCategory(category, cardEl) {
+        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active-cat'));
+        if (selectedCategory === category) {
+            selectedCategory = null;
+        } else {
+            selectedCategory = category;
+            cardEl.classList.add('active-cat');
+            document.getElementById('featured-products')?.scrollIntoView({ behavior: 'smooth' });
+        }
+        applyProductFilters();
+    }
+
+    function resetProductFilters() {
+        selectedCategory = null;
+        selectedTab = 'all';
+        document.querySelectorAll('.category-card').forEach(c => c.classList.remove('active-cat'));
+        document.querySelectorAll('#featuredFilterTabs .nav-link').forEach(b => b.classList.remove('active'));
+        document.querySelector('#featuredFilterTabs .nav-link[data-filter="all"]')?.classList.add('active');
+        applyProductFilters();
+    }
+
+    document.querySelectorAll('#featuredFilterTabs .nav-link').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#featuredFilterTabs .nav-link').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedTab = btn.dataset.filter;
+            applyProductFilters();
+        });
+    });
+
+    document.getElementById('liveSearchInput')?.addEventListener('input', applyProductFilters);
+</script>
+{% endblock %}

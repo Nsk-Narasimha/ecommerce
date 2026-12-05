@@ -1,6 +1,7 @@
 from database import createTables,AuthQueries
 from flask import Flask
-from flask import Flask, render_template, url_for, session, redirect, request, flash, send_file,abort,secrets
+from flask import Flask, render_template, url_for, session, redirect, request, flash, send_file,abort
+import secrets
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from mysql.connector import Error,errorcode
@@ -230,7 +231,20 @@ def product_details(product_id):
         return "this product is temporarily un available",503
     if product is None:
         abort(404)
-    return render_template("user/product_details.html",product=product)
+    if session.get("id") and "cart_token" not in session:
+        session["cart_token"] = secrets.token_urlsafe(32)
+
+    cart = session.get("cart", {})
+    cart_quantity = cart.get(str(product_id), 0)
+    remaining_to_add = max(0, product["quantity"] - 
+                           cart_quantity)
+    return render_template(
+        "user/product_details.html",
+        product=product,
+        cart_token=session.get("cart_token"),
+        cart_quantity=cart_quantity,
+        remaining_to_add=remaining_to_add,
+    )
 
 @app.route('/cart/add/<int:product_id>',methods=['GET','POST'])
 def add_to_cart(product_id):
@@ -262,7 +276,29 @@ def add_to_cart(product_id):
     cart[product_key]=quantity
     session["cart"]=cart
     flash("product added to cart","success")
-    return redirect(url_for("veiw_cart"))
+    return redirect(url_for("view_cart"))
+
+@app.route('/cart/update/<int:product_id>')
+def update_cart(product_id):
+    if not session.get("id"):
+        flash("Log in to add products to your cart.", "info")
+        return redirect(url_for("login"))
+    expected_token = session.get("cart_token")
+    submitted_token = request.form.get("cart_token", "")
+    if not expected_token or not secrets.compare_digest(
+        expected_token.encode('utf-8'),
+        submitted_token.encode('utf-8'),):
+        abort(400)
+    action = request.form.get("action")
+    if action not in ("increase","decrease","remove"):
+        abort(400)
+    cart = session.get("cart",{})
+    product_key = str(product_id)
+    quantity = cart.get(product_key,0)
+    if quantity == 0:
+        flash("This product is not longer in your cart..","info")
+        return redirect(url_for("view_cart"))
+
 
 from decimal import Decimal
 @app.route("/cart")
@@ -362,3 +398,4 @@ if __name__ == "__main__":
     app.run(host="0.0.0.0",
             port=5002,
             debug=True)
+    

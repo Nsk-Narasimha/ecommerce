@@ -102,8 +102,8 @@
               aria-controls="cartDrawer"
               aria-label="Cart"
             >
-              <i class="bi bi-cart3"></i>
-              <span class="cart-count" id="navCartCount">0</span>
+             <i class="bi bi-cart3" aria-hidden="true"></i>
+                <span class="cart-count">{{ session.get("cart", {}).values() | sum }}</span>
             </button>
 
             <!-- Login / Register / Logout -->

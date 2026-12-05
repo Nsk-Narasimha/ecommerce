@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart | ShopZone{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <h1 class="fw-bold mb-4">Your Cart</h1>
+
+    {% if items %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Product</th>
+                        <th scope="col">Unit price</th>
+                        <th scope="col">Quantity</th>
+                        <th scope="col">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+
+                            {% if item.available %}
+                                <td>₹{{ "%.2f"|format(item.price) }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+                            {% else %}
+                                <td colspan="3" class="text-danger">
+                                    {{ item.quantity }} requested ·
+                                    Currently unavailable in this quantity
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="fw-bold text-end">
+            Total for available items · ₹{{ "%.2f"|format(total) }}
+        </p>
+    {% else %}
+        <p class="text-muted">Your cart is empty.</p>
+    {% endif %}
+
+    <a href="{{ url_for('products') }}" class="btn btn-outline-dark">
+        Continue Shopping
+    </a>
+</section>
+{% endblock %}

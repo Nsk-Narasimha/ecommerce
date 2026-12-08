@@ -20,18 +20,63 @@
                 <tbody>
                     {% for item in items %}
                         <tr>
-                            <td>{{ item.name }}</td>
+                            <td>
+                                {{ item.name }}
+                                {% if not item.available %}
+                                    <div class="small text-danger">
+                                        Currently unavailable in this quantity
+                                    </div>
+                                {% endif %}
+                            </td>
 
-                            {% if item.available %}
-                                <td>₹{{ "%.2f"|format(item.price) }}</td>
-                                <td>{{ item.quantity }}</td>
-                                <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
-                            {% else %}
-                                <td colspan="3" class="text-danger">
-                                    {{ item.quantity }} requested ·
-                                    Currently unavailable in this quantity
-                                </td>
-                            {% endif %}
+                            <td>
+                                {% if item.available %}
+                                    ₹{{ "%.2f"|format(item.price) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <form method="post"
+                                      action="{{ url_for('update_cart', product_id=item['id']) }}"
+                                      class="d-flex flex-wrap align-items-center gap-2">
+                                    <input type="hidden" name="cart_token"
+                                           value="{{ cart_token }}">
+
+                                    <button type="submit" name="action" value="decrease"
+                                            class="btn btn-outline-dark btn-sm"
+                                            aria-label="Decrease quantity of {{ item.name }}">
+                                        −
+                                    </button>
+
+                                    <span>{{ item.quantity }}</span>
+
+                                    <button type="submit" name="action" value="increase"
+                                            class="btn btn-outline-dark btn-sm"
+                                            aria-label="Increase quantity of {{ item.name }}"
+                                            {% if not item.can_increase %}disabled{% endif %}>
+                                        +
+                                    </button>
+
+                                    <button type="submit" name="action" value="remove"
+                                            class="btn btn-outline-danger btn-sm"
+                                            aria-label="Remove {{ item.name }}">
+                                        Remove
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td>
+                                {% if item.available %}
+                                    ₹{{ "%.2f"|format(item.subtotal) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            
+
+                            
                         </tr>
                     {% endfor %}
                 </tbody>

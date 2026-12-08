@@ -3,6 +3,9 @@ from hmac import compare_digest
 #hmac module is to generate and verify keyed-hash
 #message authentication codes..
 
+from decimal import Decimal
+from mysql.connector import IntegrityError, errorcode
+
 class AuthQueries:
     @staticmethod
     def insertUserRecord(name,email,phone,password_hash):
@@ -179,7 +182,6 @@ def get_active_categories():
             )
             return cursor.fetchall()
 
-
 def get_product_categories():
     with DatabaseConnection() as connection:
         with connection.cursor(dictionary=True) as cursor:
@@ -193,3 +195,83 @@ def get_product_categories():
                 ORDER BY category"""
             )
             return cursor.fetchall()
+
+
+#Create functions for proceeding orders
+def create_pending_order(user_id,cart,checkout_key):
+    """Pending Orders"""
+    with DatabaseConnection() as connection:
+        connection.start_transaction()
+        try:
+            with connection.cursor(dictionary=True,
+                                   buffered=True)as cursor:
+                try:
+                    cursor.execute(
+                        """INSERT INTO ORDERS
+                        (USERID,STATUS,CHECKOUT_KEY)
+                        VALUES (%s,'PENDING',%s)""",
+                        (user_id,checkout_key),)
+                except IntegrityError as error:
+                    if error.errno != errorcode.ER_DUP_ENTRY:
+                        raise
+                    connection.rollback()
+                    cursor.execute(
+                        """SELECT ORDERID FROM ORDERS
+                        WHERE CHECKOUT_KEY = %s AND USERID = %s
+                        """,
+                        (checkout_key,user_id,)
+                    )
+                    existing_order = cursor.fetchone()
+                    if existing_order is None:
+                        raise
+                    return existing_order["ORDER_ID"]
+                order_id = cursor.lastrowid
+                for product_key,quantity in cart.items():
+                    product_id = int(product_key)
+                    cursor.execute(
+                        """SELECT PRODUCTNAME,SALEPRICE,
+                        QUANTITY FROM PRODUCTS WHERE
+                        PRODUCTID = %s AND IS_ACTIVE = TRUE
+                        """,(product_id,)
+                    )
+                    product = cursor.fetchone()
+                    if product is None or product['SALEPRICE'] is None:
+                        raise ValueError("A product in your cart is unavailable")
+                    if not 1 <= quantity <= (product["QUANTITY"] or 0):
+                        raise ValueError(
+                            f"Check the available stock for \
+                            {product["PRODUCTNAME"]}"
+                        )
+                    price = Decimal(str(product["SALEPRICE"])).quantize(
+                        Decimal("0.01")
+                    )
+                    if price <= 0:
+                        raise ValueError(
+                            f"Check the price for {product['PRODUCTNAME']}"
+                        )
+                    cursor.execute(
+                        """INSERT INTO ORDER_DETAILS
+                        (ORDERID,PRODUCTID,QUANTITY,PRICE)
+                        VALUES (%s,%s,%s,%s)""",
+                        (order_id,product_id,quantity,price)
+                    )
+                connection.commit()
+                return order_id
+        except Exception as e:
+            connection.rollback()
+            raise e
+ #Get customer orders
+def get_customer_order(order_id,user_id):
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True,
+                               buffered=True)as cursor:
+            cursor.execute(
+                """SELECT o.ORDERID as id,o.STATUS AS status,
+                ROUND(SUM(d.SUBTOTAL),2) AS total
+                FROM ORDERS AS o
+                JOIN ORDER_DETAILS AS d ON d.ORDERID = o.ORDERID
+                WHERE o.ORDERID = %s AND o.USERID=%s
+                GROUP BY o.ORDERID,o.STATUS
+                """,(order_id,user_id),
+            )
+            return cursor.fetchone()

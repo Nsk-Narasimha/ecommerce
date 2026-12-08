@@ -9,9 +9,9 @@ from utils import send_verification_email,generate_otp,otp_hash
 from pathlib import Path
 import os,bcrypt
 import sys,re,smtplib,uuid
-
+from hashlib import sha256
 from database import createTables
-from database.utilsDB import get_active_products,get_product_by_id,get_product_categories
+from database.utilsDB import get_active_products,get_product_by_id,get_product_categories,create_pending_order
 load_dotenv(Path(__file__).with_name(".env"))
 
 app = Flask(__name__)
@@ -278,7 +278,7 @@ def add_to_cart(product_id):
     flash("product added to cart","success")
     return redirect(url_for("view_cart"))
 
-@app.route('/cart/update/<int:product_id>')
+@app.route('/cart/update/<int:product_id>', methods=["POST"])
 def update_cart(product_id):
     if not session.get("id"):
         flash("Log in to add products to your cart.", "info")
@@ -298,43 +298,134 @@ def update_cart(product_id):
     if quantity == 0:
         flash("This product is not longer in your cart..","info")
         return redirect(url_for("view_cart"))
+    if action == "increase":
+        try:
+            product = get_product_by_id(product_id)
+        except Error:
+            app.logger.exception("Could not check stock for product"
+            "%s",product_id)
+            flash("Couldnot update the quantity.Please try again",
+                  "danger")
+            return redirect(url_for("view_cart"))
+        if product is None or product["price"] is None:
+            flash("This product is Currently unavailable","warning")
+            return redirect(url_for("view_cart"))
+        new_quantity = quantity+1
+        if new_quantity > product['quantity']:
+            flash("There is not enough Stock","warning")
+            return redirect(url_for("view_cart"))
+        cart[product_key] = new_quantity
+    elif action == "decrease" and quantity > 1:
+        cart[product_key] = quantity-1
+    else:
+        cart.pop(product_key)
+        flash("Item is removed from the cart","info")
+    session['cart']=cart
+    return redirect(url_for("view_cart"))
 
 
 from decimal import Decimal
+
+from decimal import Decimal
+
 @app.route("/cart")
 def view_cart():
+
     if not session.get("id"):
-        flash("Login to view your cart","info")
+        flash("Login to view your cart", "info")
         return redirect(url_for("login"))
-    cart = session.get("cart",{})
+
+    if "cart_token" not in session:
+        session["cart_token"] = secrets.token_urlsafe(32)
+
+    cart = session.get("cart", {})
     items = []
     total = Decimal("0.00")
+
     try:
-        for product_key,quantity in cart.items():
-            product = get_product_by_id(int(product_key))
-            if (product is None or product["price"] is None or
-                quantity>product["quantity"]):
-                items.append({
-                    "name":product["name"] if product else "Unavilable product",
-                    "quantity":quantity,
-                    "available":False,
-                })
-                continue
-            price = Decimal(str(product["price"])).quantize(Decimal("0.01"))
-            subtotal = price*quantity
-            total += subtotal
-            items.append({
-                "name":product['name'],
-                "quantity":quantity,
-                "price":price,
-                "subtotal":subtotal,
-                "available":True
-            })
+        for product_key, quantity in cart.items():
+
+            product_id = int(product_key)
+            product = get_product_by_id(product_id)
+
+            item = {
+                "id": product_id,
+                "name": product["name"] if product else "Unavailable product",
+                "quantity": quantity,
+                "available": False,
+                "can_increase": False,
+                "price": Decimal("0.00"),
+                "subtotal": Decimal("0.00")
+            }
+
+            if (
+                product is not None
+                and product["price"] is not None
+                and quantity <= product["quantity"]
+            ):
+                price = Decimal(str(product["price"])).quantize(
+                    Decimal("0.01")
+                )
+
+                subtotal = price * quantity
+
+                item.update(
+                    price= price,
+                    subtotal= subtotal,
+                    available= True,
+                    can_increase= quantity < product["quantity"]
+                )
+
+                total += subtotal
+
+            items.append(item)
+
     except Error:
-        app.logger.exception("could not load products in cart")
-        flash("could not load your cart","danger")
+        app.logger.exception("Could not load products in cart")
+        flash("Could not load your cart", "danger")
         return redirect(url_for("products"))
-    return render_template("user/cart.html",items=items,total=total)
+
+    return render_template(
+        "user/cart.html",
+        items=items,
+        total=total,
+        cart_token=session["cart_token"]
+    )
+
+@app.route("/orders", methods=["POST"])
+def place_order():
+    user_id = session.get("id")
+    if not user_id:
+        flash("Login to place an order", "info")
+        return redirect(url_for("login"))
+    cart = session.get("cart", {})
+    if not cart:
+        flash("Your cart is empty", "info")
+        return redirect(url_for("view_cart"))
+    expected_token = session.get("cart_token")
+    submitted_token = request.form.get("cart_token", "")
+    if not expected_token or not secrets.compare_digest(
+        expected_token.encode("utf-8"),
+        submitted_token.encode("utf-8")
+    ):
+        flash("Invalid request", "danger")
+        abort(400)
+    checkout_key=sha256(expected_token.encode("utf-8")).hexdigest()
+    try:
+        order_id = create_pending_order(user_id, cart, checkout_key)
+    except ValueError as ve:
+        app.logger.exception("Could not create pending order: %s", ve)
+        flash(str(ve), "danger")
+        return redirect(url_for("view_cart"))
+    except Error:
+        app.logger.exception("Could not create pending order")
+        flash("Could not place your order. Please try again", "danger")
+        return redirect(url_for("view_cart"))
+    session.pop("cart", None)
+    session.pop("cart_token", None)
+    flash("Your order has been placed successfully", "success")
+    return redirect(url_for("order_confirmation", order_id=order_id))
+    
 # ===============================================================
 #                       Admin Routes
 # ===============================================================

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} | ShopZone{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <h1>Order #{{ order.id }}</h1>
+    <p>Order status: {{ order.status }}</p>
+    <p>Total: ₹{{ "%.2f"|format(order.total) }}</p>
+    {% if order.payment_id %}
+    <p class="text-success fw-bold">Payment verified · Paid</p>
+    <p>Payment reference: {{ order.payment_id }}</p>
+    <a href="{{ url_for('order_invoice', order_id=order.id) }}" class="btn btn-primary">
+    View Invoice
+    </a>  
+{% elif order.status == "PENDING" %}
+    <p>Payment status: Awaiting payment</p>
+
+    <button type="button" id="razorpay-pay" class="btn btn-primary mb-3"
+            data-start-url="{{ url_for('checkout.start_payment', order_id=order.id) }}"
+            data-verify-url="{{ url_for('checkout.verify_payment', order_id=order.id) }}"
+            data-token="{{ payment_token }}">
+        Pay with Razorpay
+    </button>
+
+    <p id="payment-message" role="status"></p>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    <script src="{{ url_for('static', filename='js/checkout.js') }}" defer></script>
+{% endif %}
+    <a href="{{ url_for('products') }}" class="btn btn-outline-dark">
+        Continue Shopping
+    </a>
+</section>
+{% endblock %}

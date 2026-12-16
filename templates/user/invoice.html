@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>ShopZone Invoice #{{ order.id }}</title>
+    <style>
+        body { font-family: sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: .6rem; border-bottom: 1px solid #ccc; text-align: left; }
+        @media print { .actions { display: none; } }
+    </style>
+</head>
+<body>
+    <h1>ShopZone Invoice #{{ order.id }}</h1>
+    <p>Payment reference: {{ order.payment_id }}</p>
+
+    <table>
+        <thead>
+            <tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ "%.2f"|format(item.price) }}</td>
+                <td>₹{{ "%.2f"|format(item.subtotal) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <p><strong>Total paid: ₹{{ "%.2f"|format(order.total) }}</strong></p>
+
+    <div class="actions">
+        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+        <a href="{{ url_for('order_history') }}">My Orders</a>
+    </div>
+</body>
+</html>

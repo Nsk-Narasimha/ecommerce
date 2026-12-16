@@ -86,6 +86,15 @@
         <p class="fw-bold text-end">
             Total for available items · ₹{{ "%.2f"|format(total) }}
         </p>
+
+        <form method="post" action="{{ url_for('place_order') }}" class="text-end">
+    <input type="hidden" name="cart_token" value="{{ cart_token }}">
+
+    <button type="submit" class="btn btn-primary"
+            {% if items | rejectattr('available') | list %}disabled{% endif %}>
+        Place Order
+    </button>
+</form>
     {% else %}
         <p class="text-muted">Your cart is empty.</p>
     {% endif %}

@@ -4,3 +4,4 @@ bcrypt
 dotenv
 setuptools
 requests
+gunicorn

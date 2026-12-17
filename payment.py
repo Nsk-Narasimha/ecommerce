@@ -69,8 +69,8 @@ def lock_customer_order(cursor,order_id,user_id):
 def save_captured_payment(cursor,order_id,order,payment):
     if (
         payment.get('status') != "captured" or
-        payment.get("order_id") != order["RAZORPAY_ORDER_ID"]
-        or payment.get("amount") != order["PAYMENT_AMOUNT_PAISE"]
+        payment.get("order_id") != order["razorpay_order_id"]
+        or payment.get("amount") != order["payment_amount_paise"]
         or payment.get("currency") != "INR"
     ):
         abort(409,"Payment Capture could not be confirmed")
@@ -88,14 +88,14 @@ def start_payment(order_id):
         with connection.cursor(dictionary=True,
                                buffered=True) as cursor:
             order = lock_customer_order(cursor,order_id,user_id)
-            if order["RAZORPAY_PAYMENT_ID"]:
+            if order["razorpay_payment_id"]:
                 return {"paid":True}
-            if order["STATUS"] != "PENDING":
+            if order["status"] != "PENDING":
                 abort(409,
                       description = "This order is \
                 unavailable for payment")
-            gateway_order_id = order["RAZORPAY_ORDER_ID"]
-            amount = order["PAYMENT_AMOUNT_PAISE"]
+            gateway_order_id = order["razorpay_order_id"]
+            amount = order["payment_amount_paise"]
             if gateway_order_id:
                 #recover a captured payment if browser closed before verfctn
                 payments = razorpay_request(
@@ -166,7 +166,7 @@ def verify_payment(order_id):
 
         with connection.cursor(dictionary=True, buffered=True) as cursor:
             order = lock_customer_order(cursor, order_id, user_id)
-            gateway_order_id = order["RAZORPAY_ORDER_ID"]
+            gateway_order_id = order["razorpay_order_id"]
 
             if not gateway_order_id or payload.get("razorpay_order_id") != gateway_order_id:
                 abort(400, description="The payment belongs to a different order.")
@@ -181,13 +181,13 @@ def verify_payment(order_id):
             if not hmac.compare_digest(expected, signature):
                 abort(400, description="Payment signature verification failed.")
 
-            if order["RAZORPAY_PAYMENT_ID"] == payment_id:
+            if order["razorpay_payment_id"] == payment_id:
                 return {"paid": True}
 
-            if order["RAZORPAY_PAYMENT_ID"]:
+            if order["razorpay_payment_id"]:
                 abort(409, description="This order already has a recorded payment.")
 
-            if order["STATUS"] != "PENDING":
+            if order["status"] != "PENDING":
                 abort(409, description="This order is unavailable for payment.")
 
             payment = razorpay_request("GET", f"/payments/{payment_id}")

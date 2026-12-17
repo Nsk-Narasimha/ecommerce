@@ -53,7 +53,7 @@ def checkout_user():
 def lock_customer_order(cursor,order_id,user_id):
     cursor.execute(
         """SELECT STATUS,RAZORPAY_ORDER_ID,RAZORPAY_PAYMENT_ID,
-        PAYMENT_AMOUNT_PAISE FROM ORDERS WHERE ORDERID = %s
+        PAYMENT_AMOUNT_PAISE FROM orders WHERE ORDERID = %s
         AND USERID = %s FOR UPDATE""",(order_id,user_id),
     )
     order= cursor.fetchone()

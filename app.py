@@ -12,12 +12,14 @@ import sys,re,smtplib,uuid
 from hashlib import sha256
 from database import createTables
 from payment import checkout
+from admin import admin
 from database.utilsDB import get_customer_orders, get_order_invoice_items,get_customer_order
 from database.utilsDB import get_active_products,get_product_by_id,get_product_categories,create_pending_order
 load_dotenv(Path(__file__).with_name(".env"))
 
 app = Flask(__name__)
 app.register_blueprint(checkout)
+app.register_blueprint(admin)
 app.secret_key = os.getenv("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("set Secret_Key in .env before" \
@@ -112,7 +114,7 @@ def login():
     session["email"] = user["email"]
     session["role"] = role
     if role == "ADMIN":
-        return redirect(url_for("admin_dashboard"))
+        return redirect(url_for("admin.dashboard"))
     return redirect(url_for("products"))
 
 
@@ -481,10 +483,10 @@ def order_invoice(order_id):
 #                       Admin Routes
 # ===============================================================
 # admin dashboard route
-@app.route('/admin/dashboard')
-def admin_dashboard():
-    if request.method == 'GET':
-        return render_template('admin/dashboard.html')
+# @app.route('/admin/dashboard')
+# def admin_dashboard():
+#     if request.method == 'GET':
+#         return render_template('admin/dashboard.html')
 
 
 @app.route('/admin/products')

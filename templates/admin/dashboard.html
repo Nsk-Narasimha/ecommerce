@@ -1,73 +1,197 @@
+
 {% extends "base.html" %}
+
 {% block title %}Admin Dashboard | ShopZone{% endblock %}
 
 {% block content %}
-<main class="container py-4" style="max-width: 720px;">
-    <h1 class="mb-4">Admin Dashboard</h1>
 
-    <section class="border rounded p-3 mb-4">
-        <h2 class="h5">Add Category</h2>
+<div class="container py-4">
 
-        <form method="post" action="{{ url_for('admin.add_category') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Admin Dashboard</h2>
+            <p class="text-muted">Manage your ShopZone store</p>
+        </div>
 
-            <label for="category-name" class="form-label">Category name</label>
-            <input id="category-name"
-                   name="category_name"
-                   type="text"
-                   class="form-control mb-3"
-                   placeholder="Example: Accessories"
-                   maxlength="50"
-                   required>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">
+            Logout
+        </a>
+    </div>
 
-            <button type="submit" class="btn btn-primary">Add Category</button>
-        </form>
-
-        <h3 class="h6 mt-4">Existing Categories</h3>
-
-        {% if categories %}
-            <ul class="list-group list-group-flush">
-                {% for category in categories %}
-                    <li class="list-group-item">{{ category.name }}</li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="text-muted mb-0">No categories added yet.</p>
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
         {% endif %}
-    </section>
+    {% endwith %}
 
-    <section class="border rounded p-3">
-        <h2 class="h5">Update Profile</h2>
-        <p class="text-muted">{{ profile.email }}</p>
+    <div class="row g-4">
 
-        <form method="post" action="{{ url_for('admin.update_profile') }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <!-- Profile -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Admin Profile</h5>
+                </div>
 
-            <div class="mb-3">
-                <label for="admin-name" class="form-label">Name</label>
-                <input id="admin-name"
-                       name="name"
-                       type="text"
-                       class="form-control"
-                       value="{{ profile.name }}"
-                       maxlength="50"
-                       required>
+                <div class="card-body">
+
+                    <form method="POST"
+                          action="{{ url_for('admin.update_profile') }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">Name</label>
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
+                                   value="{{ profile.name }}"
+                                   maxlength="50"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email"
+                                   class="form-control"
+                                   value="{{ profile.email }}"
+                                   readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text"
+                                   name="phone"
+                                   class="form-control"
+                                   value="{{ profile.phone or '' }}"
+                                   maxlength="20">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Update Profile
+                        </button>
+
+                    </form>
+
+                </div>
             </div>
+        </div>
 
-            <div class="mb-3">
-                <label for="admin-phone" class="form-label">Phone</label>
-                <input id="admin-phone"
-                       name="phone"
-                       type="tel"
-                       class="form-control"
-                       value="{{ profile.phone or '' }}"
-                       maxlength="20">
+        <!-- Add Category -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+
+                <div class="card-header">
+                    <h5 class="mb-0">Add Category</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST"
+                          action="{{ url_for('admin.add_category') }}">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="{{ csrf_token }}">
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                Category Name
+                            </label>
+
+                            <input type="text"
+                                   name="category_name"
+                                   class="form-control"
+                                   placeholder="Enter category name"
+                                   maxlength="50"
+                                   required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success">
+                            Add Category
+                        </button>
+
+                    </form>
+
+                </div>
             </div>
+        </div>
 
-            <button type="submit" class="btn btn-outline-primary">
-                Save Profile
-            </button>
-        </form>
-    </section>
-</main>
+        <!-- Category List -->
+        <div class="col-12">
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+                    <h5 class="mb-0">Available Categories</h5>
+                </div>
+
+                <div class="card-body">
+
+                    {% if categories %}
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Category Name</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for category in categories %}
+                                        <tr>
+                                            <td>{{ loop.index }}</td>
+                                            <td>{{ category.name }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+
+                            </table>
+                        </div>
+
+                    {% else %}
+
+                        <p class="text-muted mb-0">
+                            No categories available.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Navigation -->
+        <div class="col-12">
+            <div class="card shadow-sm">
+
+                <div class="card-header">
+                    <h5 class="mb-0">Admin Management</h5>
+                </div>
+
+                <div class="card-body">
+                    <p class="text-muted">
+                        Admin management pages can be linked here once
+                        their Blueprint routes are registered.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
 {% endblock %}

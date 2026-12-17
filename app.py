@@ -112,7 +112,7 @@ def login():
     session["email"] = user["email"]
     session["role"] = role
     if role == "ADMIN":
-        return redirect(url_for("admin.dashboard"))
+        return redirect(url_for("admin_dashboard"))
     return redirect(url_for("products"))
 
 

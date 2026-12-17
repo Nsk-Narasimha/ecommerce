@@ -10,11 +10,15 @@ import requests
 from flask import request,session,abort,Blueprint,current_app
 from werkzeug.exceptions import HTTPException
 from database.connection import DatabaseConnection
+
 checkout = Blueprint("checkout",__name__)
+
 RAZORPAY_API = "https://api.razorpay.com/v1"
+
 @checkout.errorhandler(HTTPException)
 def checkout_error(error):
     return {'error':error.description},error.code
+
 @checkout.errorhandler(requests.RequestException)
 def razorpay_unavailable(error):
     current_app.logger.warning(
@@ -22,6 +26,7 @@ def razorpay_unavailable(error):
     )
     return {"error":"Razorpay is temporarily "
     "unavailable.Try later"},502
+
 def razorpay_keys():
     key_id = os.getenv("RAZORPAY_KEY_ID","")
     key_secret = os.getenv("RAZORPAY_KEY_SECRET","")
@@ -52,9 +57,9 @@ def checkout_user():
 
 def lock_customer_order(cursor,order_id,user_id):
     cursor.execute(
-        """SELECT STATUS,RAZORPAY_ORDER_ID,RAZORPAY_PAYMENT_ID,
-        PAYMENT_AMOUNT_PAISE FROM orders WHERE ORDERID = %s
-        AND USERID = %s FOR UPDATE""",(order_id,user_id),
+        """select status,razorpay_order_id,razorpay_payment_id,
+        payment_amount_paise from orders where orderid = %s
+        and userid = %s for update""",(order_id,user_id),
     )
     order= cursor.fetchone()
     if order is None:
@@ -71,9 +76,10 @@ def save_captured_payment(cursor,order_id,order,payment):
         abort(409,"Payment Capture could not be confirmed")
     cursor.execute(
         """
-        UPDATE ORDERS SET RAZORPAY_PAYMENT_ID = %s,
-        STATUS='PLACED' WHERE ORDERID = %s
+        update orders set razorpay_payment_id = %s,
+        status='placed' where orderid = %s
         """,(payment["id"],order_id),)
+
 @checkout.post("/orders/<int:order_id>/payment/start")
 def start_payment(order_id):
     user_id = checkout_user()
@@ -107,8 +113,8 @@ def start_payment(order_id):
                     Check again shortly.")
             else:
                 cursor.execute(
-                    """SELECT SUM(SUBTOTAL) AS total
-                    FROM ORDER_DETAILS WHERE ORDERID= %s
+                    """select sum(subtotal) as total
+                    from order_details where orderid= %s
                     """,(order_id,)
                 )
                 total = cursor.fetchone()["total"]
@@ -123,10 +129,10 @@ def start_payment(order_id):
                 )
                 gateway_order_id = gateway_order["id"]
                 cursor.execute(
-                    """UPDATE ORDERS 
-                    SET RAZORPAY_ORDER_ID = %s,
-                    PAYMENT_AMOUNT_PAISE=%s
-                    WHERE ORDERID = %s""",
+                    """update orders 
+                    set razorpay_order_id = %s,
+                    payment_amount_paise=%s
+                    where orderid = %s""",
                     (gateway_order_id,amount,order_id),
                 )
             connection.commit()
@@ -196,5 +202,3 @@ def verify_payment(order_id):
         connection.commit()
 
     return {"paid": True}
-
-           

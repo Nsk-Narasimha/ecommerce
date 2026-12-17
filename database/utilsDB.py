@@ -273,7 +273,7 @@ def create_pending_order(user_id, cart, checkout_key):
 
                     product = cursor.fetchone()
 
-                    if product is None or product['SALEPRICE'] is None:
+                    if product is None or product['saleprice'] is None:
                         raise ValueError(
                             "A product in your cart is unavailable"
                         )

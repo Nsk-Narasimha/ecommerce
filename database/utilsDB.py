@@ -278,18 +278,18 @@ def create_pending_order(user_id, cart, checkout_key):
                             "A product in your cart is unavailable"
                         )
 
-                    if not 1 <= quantity <= (product["QUANTITY"] or 0):
+                    if not 1 <= quantity <= (product["quantity"] or 0):
                         raise ValueError(
-                            f"Check the available stock for {product['PRODUCTNAME']}"
+                            f"Check the available stock for {product['productname']}"
                         )
 
                     price = Decimal(
-                        str(product["SALEPRICE"])
+                        str(product["saleprice"])
                     ).quantize(Decimal("0.01"))
 
                     if price <= 0:
                         raise ValueError(
-                            f"Check the price for {product['PRODUCTNAME']}"
+                            f"Check the price for {product['productname']}"
                         )
 
                     cursor.execute(

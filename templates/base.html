@@ -34,6 +34,21 @@
   </head>
 
   <body>
+    {% set is_admin = session.get("id") and session.get("role") == "ADMIN" %}
+
+{% if is_admin %}
+<nav class="navbar navbar-dark shop-navbar" aria-label="Admin navigation">
+    <div class="container">
+        <a class="navbar-brand shop-logo" href="{{ url_for('admin.dashboard') }}">
+            Admin Dashboard
+        </a>
+
+        <a class="btn btn-login" href="{{ url_for('logout') }}">
+            Logout
+        </a>
+    </div>
+</nav>
+{% else %}
     <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg navbar-dark shop-navbar sticky-top">
       <div class="container">
@@ -94,7 +109,7 @@
             </button>
 
             <!-- Cart Drawer Trigger -->
-            <button
+            <!-- <button
               type="button"
               class="btn-nav-icon cart-icon me-1"
               data-bs-toggle="offcanvas"
@@ -102,10 +117,20 @@
               aria-controls="cartDrawer"
               aria-label="Cart"
             >
+            
              <i class="bi bi-cart3" aria-hidden="true"></i>
                 <span class="cart-count">{{ session.get("cart", {}).values() | sum }}</span>
-            </button>
-
+            </button> -->
+            <a href="{{ url_for('view_cart') }}"
+            class="nav-icon cart-icon"
+                   aria-label="View cart">
+                    <i class="bi bi-cart3" aria-hidden="true"></i>
+                    <span class="cart-count">
+                        {{ session.get("cart", {}).values() | sum }}
+                    </span>
+            <a href="{{ url_for('order_history') }}" class="btn btn-login">
+                My Orders
+                </a>
             <!-- Login / Register / Logout -->
             {% if session.get('id') %}
             <a href="{{ url_for('logout') }}" class="btn btn-login"> Logout </a>
@@ -144,7 +169,7 @@
         </div>
       </div>
     </div>
-
+{% endif %}
     <!-- FLASH MESSAGES -->
     {% with messages = get_flashed_messages(with_categories=true) %} {% if
     messages %}
@@ -168,7 +193,7 @@
 
     <!-- MAIN PAGE CONTENT -->
     {% block content %}{% endblock %}
-
+{% if not is_admin %}
     <!-- FOOTER -->
     <footer id="footer" class="shop-footer">
       <div class="container">
@@ -274,7 +299,7 @@
         </div>
       </div>
     </div>
-
+{% endif %}
     <!-- Bootstrap 5 JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 

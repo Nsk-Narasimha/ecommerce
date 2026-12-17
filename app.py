@@ -11,10 +11,13 @@ import os,bcrypt
 import sys,re,smtplib,uuid
 from hashlib import sha256
 from database import createTables
+from payment import checkout
+from database.utilsDB import get_customer_orders, get_order_invoice_items,get_customer_order
 from database.utilsDB import get_active_products,get_product_by_id,get_product_categories,create_pending_order
 load_dotenv(Path(__file__).with_name(".env"))
 
 app = Flask(__name__)
+app.register_blueprint(checkout)
 app.secret_key = os.getenv("SECRET_KEY")
 if not app.secret_key:
     raise RuntimeError("set Secret_Key in .env before" \
@@ -108,6 +111,8 @@ def login():
     session["name"] = user["username"]
     session["email"] = user["email"]
     session["role"] = role
+    if role == "ADMIN":
+        return redirect(url_for("admin.dashboard"))
     return redirect(url_for("products"))
 
 
@@ -425,7 +430,53 @@ def place_order():
     session.pop("cart_token", None)
     flash("Your order has been placed successfully", "success")
     return redirect(url_for("order_confirmation", order_id=order_id))
-    
+
+#Route for orders with id 
+@app.route('/orders/<int:order_id>/confirmation')
+def order_confirmation(order_id):
+    user_id = session.get("id")
+    if not user_id:
+        return redirect(url_for('login'))
+    try:
+        order = get_customer_order(order_id,user_id)
+    except Error:
+        app.logger.exception("Could not load order %s",
+                             order_id)
+        abort(503)
+    if order is None:
+        abort(404)
+    if "payment_token" not in session:
+        session["payment_token"] = secrets.token_urlsafe(32)
+    return render_template("user/order_confirmation.html",
+                           order=order,
+                           payment_token = 
+                           session["payment_token"])
+
+#orders and invoice routes
+@app.get("/orders")
+def order_history():
+    user_id = session.get("id")
+    if not user_id:
+        return redirect(url_for("login"))
+    orders = get_customer_orders(user_id)
+    return render_template("user/order_history.html",
+                           orders=orders)
+
+@app.get('/orders/<int:order_id>/invoice')
+def order_invoice(order_id):
+    user_id = session.get("id")
+    if not user_id:
+        return redirect(url_for("login"))
+    order = get_customer_order(order_id,user_id)
+    if not order or not order["payment_id"]:
+        abort(404)
+    items = get_order_invoice_items(order_id,user_id)
+    if not items:
+        abort(404)
+    return render_template("user/invoice.html",
+                           order=order,
+                           items=items)
+
 # ===============================================================
 #                       Admin Routes
 # ===============================================================

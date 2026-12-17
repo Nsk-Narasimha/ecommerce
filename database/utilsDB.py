@@ -224,7 +224,7 @@ def create_pending_order(user_id,cart,checkout_key):
                     existing_order = cursor.fetchone()
                     if existing_order is None:
                         raise
-                    return existing_order["ORDER_ID"]
+                    return existing_order["ORDERID"]
                 order_id = cursor.lastrowid
                 for product_key,quantity in cart.items():
                     product_id = int(product_key)
@@ -267,11 +267,46 @@ def get_customer_order(order_id,user_id):
                                buffered=True)as cursor:
             cursor.execute(
                 """SELECT o.ORDERID as id,o.STATUS AS status,
-                ROUND(SUM(d.SUBTOTAL),2) AS total
+                o.RAZORPAY_PAYMENT_ID AS payment_id,
+                SUM(d.SUBTOTAL) AS total
                 FROM ORDERS AS o
-                JOIN ORDER_DETAILS AS d ON d.ORDERID = o.ORDERID
-                WHERE o.ORDERID = %s AND o.USERID=%s
-                GROUP BY o.ORDERID,o.STATUS
-                """,(order_id,user_id),
+                JOIN ORDER_DETAILS AS d ON d.ORDERID=o.ORDERID
+                WHERE o.ORDERID = %s AND o.USERID = %s
+                GROUP BY o.ORDERID,o.STATUS,o.RAZORPAY_PAYMENT_ID""",(order_id,user_id),
             )
             return cursor.fetchone()
+
+def get_customer_orders(user_id):
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """SELECT o.ORDERID as id,o.STATUS as status,
+                o.created_at as created_at,
+                o.razorpay_payment_id as payment_id,
+                COALESCE(o.payment_amount_paise / 100,
+                SUM(d.subtotal)) as total,
+                count(d.orderid) as item_count
+                from orders as o
+                left join order_details as d on d.orderid
+                =o.orderid where o.userid = %s
+                group by o.orderid,o.status,o.created_at,
+                o.razorpay_payment_id,o.payment_amount_paise
+                order by o.orderid desc""",
+                (user_id,),
+            )
+            return cursor.fetchall()
+#Invoice related
+def get_order_invoice_items(order_id,user_id):
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                """SELECT p.productname as name,d.quantity as 
+                quantity,d.price as price,d.subtotal as subtotal
+                from order_details as d
+                join products as p on p.productid = d.productid
+                join orders as o on o.orderid = d.orderid
+                where o.orderid = %s and o.userid = %s
+                and o.razorpay_payment_id is not null""",
+                (order_id,user_id),
+            )
+            return cursor.fetchall()

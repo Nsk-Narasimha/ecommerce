@@ -54,7 +54,7 @@ def add_category():
     name = request.form.get("category_name","").strip()
     if not name or len(name) > 50:
         flash("Enter a category name upto 50 characters","warning")
-        return redirect(url_for("admin.dashbaord"))
+        return redirect(url_for("admin_dashbaord"))
     try:
         with DatabaseConnection() as connection:
             with connection.cursor() as cursor:
@@ -69,7 +69,7 @@ def add_category():
         flash("That category already exists.","warning")
     else:
         flash(f"Category added : {name}","success")
-    return redirect(url_for("admin.dashboard"))
+    return redirect(url_for("admin_dashboard"))
 
 @admin.post('/profile')
 def update_profile(): 
@@ -78,11 +78,11 @@ def update_profile():
     if not name or len(name) > 50 or len(phone)>20:
         flash("Enter a name upto 50 characters and phoneupto 20",
               "warning")
-        return redirect(url_for("admin.dashboard"))
+        return redirect(url_for("admin_dashboard"))
     with DatabaseConnection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
-                """UPDATE USERS SET USERNAME=%s,PHONE=%s
+                """UPDATE users SET USERNAME=%s,PHONE=%s
                 WHERE USERID = %s AND ROLE = 'ADMIN' 
                 AND IS_ACTIVE=TRUE AND IS_VERIFIED=TRUE""",
                 (name,phone or None,g.admin_user["id"]),
@@ -90,5 +90,5 @@ def update_profile():
         connection.commit()
     session["name"] = name
     flash("Profile Updated.","success")
-    return redirect(url_for("admin.dashboard"))
+    return redirect(url_for("admin_dashboard"))
 
